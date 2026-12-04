@@ -8,6 +8,7 @@ The contacts directory is cached per process; each test starts from the
 committed example (no staff PINs) unless it sets its own.
 """
 
+import asyncio
 import os
 import sys
 import tempfile
@@ -55,6 +56,9 @@ def _fresh_report_limits(monkeypatch):
 
     import citizens
 
+    # Some tests call asyncio.run alongside TestClient's portal. A module-level
+    # asyncio.Lock can otherwise stay bound to a loop from an earlier test.
+    monkeypatch.setattr(incident, "_INCIDENTS_LOCK", asyncio.Lock())
     monkeypatch.setattr(incident, "_reports", {})
     monkeypatch.setattr(citizens, "_registrations", {})
     staff.reset_throttle()
